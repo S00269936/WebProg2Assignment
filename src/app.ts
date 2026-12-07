@@ -6,6 +6,7 @@ import swaggerUi from "swagger-ui-express";
 import rentalRoutes from './routes/rentals';
 import userRoutes from './routes/users';
 import cors from 'cors';
+import authRoutes from './routes/auth';
 
 const app: Application = express();
 
@@ -28,6 +29,7 @@ app.get("/ping", async (_req : Request, res: Response) => {
  app.use('/api/v1/bikes', logRequest, bikeRoutes); //tell app to use the bikeRoutes for any requests that start with /bikes
  app.use('/api/v1/rentals', rentalRoutes); //same for rentals
  app.use('/api/v1/users', userRoutes); //users 
+ app.use('/api/v1/auth', authRoutes); //admin auth routes
 
     app.use(
     '/api-docs',
