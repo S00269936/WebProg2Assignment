@@ -3,6 +3,7 @@ import { RentalController } from '../controllers/rentals';
 //import { authenticateKey } from '../middleware/auth.middleware';
 import {validate} from '../middleware/validate.middleware';
 import {createRentalZSchema, updateRentalZSchema}  from '../models/rentals';
+import { authenticateJWT } from '../middleware/auth.middleware';
 
 const router = Router();  
 
@@ -16,7 +17,7 @@ router.post('/', validate(createRentalZSchema), rentalController.createRental);
 
 router.put('/:id', validate(updateRentalZSchema), rentalController.updateRental);
 
-router.delete('/:id', rentalController.deleteRental); 
+router.delete('/:id', authenticateJWT, rentalController.deleteRental);
 
  
 
