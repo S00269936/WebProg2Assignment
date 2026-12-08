@@ -32,4 +32,33 @@ export class AuthController {
     const admin = await authService.register(name, email, password);
     res.status(201).json(admin);
   };
+
+   /**
+   * @openapi
+   * /auth/login:
+   *   post:
+   *     summary: Log in as an admin and receive a JWT
+   *     tags:
+   *       - Auth
+   *     requestBody:
+   *       required: true
+   *       content:
+   *         application/json:
+   *           schema:
+   *             $ref: '#/components/schemas/LoginInput'
+   *     responses:
+   *       200:
+   *         description: Logged in, returns token and admin details
+   *       400:
+   *         description: Validation failed
+   *       401:
+   *         description: Invalid credentials
+   *       500:
+   *         description: Internal server error
+   */
+   login = async (req: Request, res: Response): Promise<void> => {
+    const { email, password } = req.body;
+    const result = await authService.login(email, password);
+    res.status(200).json(result);
+  };
 }
