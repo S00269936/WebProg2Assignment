@@ -4,6 +4,7 @@ import { BikeController } from '../controllers/bikes';
 import {validate} from '../middleware/validate.middleware';
 import {createBikeZSchema}  from '../models/bike';
 import {updateBikeZSchema} from '../models/bike';
+import { authenticateJWT } from '../middleware/auth.middleware';
 
 const router = Router();  
 
@@ -17,7 +18,7 @@ router.post('/', validate(createBikeZSchema), bikeController.createBike);
 
 router.put('/:id', validate(updateBikeZSchema), bikeController.updateBike);
 
-router.delete('/:id', bikeController.deleteBike); 
+router.delete('/:id', authenticateJWT, bikeController.deleteBike);
 
  
 
