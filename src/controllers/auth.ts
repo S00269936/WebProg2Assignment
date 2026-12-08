@@ -1,5 +1,5 @@
-import { Request, Response } from 'express';
-import { AuthService } from '../services/auth';
+import { Request, Response, CookieOptions } from 'express';
+import { AuthService, REFRESH_TOKEN_MS } from '../services/auth';
 
 const authService = new AuthService();
 
@@ -58,7 +58,21 @@ export class AuthController {
    */
    login = async (req: Request, res: Response): Promise<void> => {
     const { email, password } = req.body;
-    const result = await authService.login(email, password);
-    res.status(200).json(result);
+    const { accessToken, refreshToken } = await authService.login(email, password);
+    res.cookie(REFRESH_COOKIE, refreshToken, refreshCookieOptions);
+    res.status(200).json({ token: accessToken });
   };
 }
+
+const REFRESH_COOKIE = 'refreshToken';
+
+const refreshCookieOptions: CookieOptions = {
+    httpOnly: true, //prevents javascript fom reading the cookie
+    secure: false, // HTTPS only in production
+    sameSite: 'strict', //prevents cookie from being sent along with cross site requests
+    path: '/api/v1/auth', //only send cookie to this path
+    maxAge: REFRESH_TOKEN_MS,
+};
+
+// clearCookie needs the same options except for maxAge
+const { maxAge, ...clearCookieOptions } = refreshCookieOptions; //clearCookieOptions is used to clear the cookie when logging out

@@ -7,6 +7,8 @@ import rentalRoutes from './routes/rentals';
 import userRoutes from './routes/users';
 import cors from 'cors';
 import authRoutes from './routes/auth';
+import cookieParser from 'cookie-parser';
+import { env } from "./config/env";
 
 const app: Application = express();
 
@@ -24,8 +26,9 @@ app.get("/ping", async (_req : Request, res: Response) => {
         console.log(`${req.method} ${req.originalUrl}`);
         next();
     });
-    app.use(cors());
+    app.use(cors({origin: env.corsOrigin, credentials: true})); // Enable CORS for the front end
     app.use(express.json()); 
+    app.use(cookieParser());
  app.use('/api/v1/bikes', logRequest, bikeRoutes); //tell app to use the bikeRoutes for any requests that start with /bikes
  app.use('/api/v1/rentals', rentalRoutes); //same for rentals
  app.use('/api/v1/users', userRoutes); //users 

@@ -4,6 +4,9 @@ import { mongo } from 'mongoose';
 import { AdminAlreadyExistsError, UnauthorizedError } from '../apperrors/apperror';
 import jwt from 'jsonwebtoken';
 import { env } from '../config/env';
+import crypto from 'node:crypto';
+import { Types } from 'mongoose';
+import { RefreshTokenModel } from '../models/refreshToken';
 
 // What we put inside the token. Remember: anyone can read the payload,
 // so never put anything secret (like the password hash) in here.
@@ -71,7 +74,7 @@ export class AuthService {
     }) as TokenPayload;
   }
 
-  async login(email: string, password: string): Promise<AuthResponse> {
+  async login(email: string, password: string): Promise<AuthTokens> {
     // Find the admin and explicitly include their password hash
     const admin = await AdminModel.findOne({ email }).select('+passwordHash');
     if (!admin) {
@@ -89,21 +92,34 @@ export class AuthService {
       await admin.save();
     }
 
-    // Create a JWT containing the admin's ID, email and name
-    const token = this.createToken({
-      sub: admin._id.toString(),
-      email: admin.email,
-      name: admin.name,
-    });
+    return this.issueTokens(admin); //returns an object containing the access token and refresh token
+  }
+  // Hashes the refresh token before storing it in MongoDB
+  private hashRefreshToken(token: string): string {
+  return crypto.createHash('sha256').update(token).digest('hex');
+}
 
-    // Return the token and admin details without exposing the password hash
-    return {
-      token,
-      user: {
-        _id: admin._id.toString(),
+  // Creates a new access token and refresh token pair
+  private async issueTokens(admin: { _id: Types.ObjectId; email: string; name: string }): Promise<AuthTokens> {
+    // Generate 32 random bytes
+    const refreshToken = crypto.randomBytes(32).toString('base64url');
+    await RefreshTokenModel.create({
+        tokenHash: this.hashRefreshToken(refreshToken),
+        userId: admin._id,
+        expiresAt: new Date(Date.now() + REFRESH_TOKEN_MS),
+    });
+    const accessToken = this.createToken({
+        sub: admin._id.toString(),
+        email: admin.email,
         name: admin.name,
-        email: admin.email
-      }
-    };
+    });
+    return { accessToken, refreshToken };
   }
 }
+
+export interface AuthTokens {
+  accessToken: string; // Short-lived JWT, sent in the JSON body
+  refreshToken: string; // Long-lived random string, sent as an httpOnly cookie
+}
+export const REFRESH_TOKEN_MS = 7 * 24 * 60 * 60 * 1000;
+//this reprents 7 days in miliseconds
