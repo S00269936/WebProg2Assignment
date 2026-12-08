@@ -7,18 +7,22 @@ export class RentalController {
 
   getRentals = async (_req: Request, res: Response): Promise<void> => {
   /**
-   * @openapi
-   * /rentals:
-   *   get:
-   *     summary: Get all rentals
-   *     tags:
-   *       - Rentals
-   *     responses:
-   *       200:
-   *         description: Rentals retrieved successfully
-   *       500:
-   *         description: Internal server error
-   */
+ * @openapi
+ * /rentals:
+ *   get:
+ *     summary: Get all rentals
+ *     tags:
+ *       - Rentals
+ *     security:
+ *       - BearerAuth: []
+ *     responses:
+ *       200:
+ *         description: Rentals retrieved successfully
+ *       401:
+ *         description: Unauthorized
+ *       500:
+ *         description: Internal server error
+ */
     try {
       const rentals = await rentalService.getAllRentals();
       res.status(200).json(rentals);
@@ -29,27 +33,31 @@ export class RentalController {
   
 
   getRentalById = async (req: Request, res: Response): Promise<void> => {
-    /**
-     * @openapi
-     * /rentals/{id}:
-     *   get:
-     *     summary: Get a rental by ID
-     *     tags:
-     *       - Rentals
-     *     parameters:
-     *       - in: path
-     *         name: id
-     *         required: true
-     *         schema:
-     *           type: string
-     *     responses:
-     *       200:
-     *         description: Rental found
-     *       404:
-     *         description: Rental not found
-     *       500:
-     *         description: Internal server error
-     */
+   /**
+ * @openapi
+ * /rentals/{id}:
+ *   get:
+ *     summary: Get a rental by ID
+ *     tags:
+ *       - Rentals
+ *     security:
+ *       - BearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *     responses:
+ *       200:
+ *         description: Rental found
+ *       401:
+ *         description: Unauthorized
+ *       404:
+ *         description: Rental not found
+ *       500:
+ *         description: Internal server error
+ */
     try {
       const id = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
       const rental = await rentalService.getRentalById(id);
@@ -65,26 +73,30 @@ export class RentalController {
 
   createRental = async (req: Request, res: Response): Promise<void> => {
     /**
-     * @openapi
-     * /rentals:
-     *   post:
-     *     summary: Create a new rental
-     *     tags:
-     *       - Rentals
-     *     requestBody:
-     *       required: true
-     *       content:
-     *         application/json:
-     *           schema:
-     *             $ref: '#/components/schemas/CreateRentalInput'
-     *     responses:
-     *       201:
-     *         description: Rental created successfully
-     *       400:
-     *         description: Bad request
-     *       500:
-     *         description: Internal server error
-     */
+ * @openapi
+ * /rentals:
+ *   post:
+ *     summary: Create a new rental
+ *     tags:
+ *       - Rentals
+ *     security:
+ *       - BearerAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             $ref: '#/components/schemas/CreateRentalInput'
+ *     responses:
+ *       201:
+ *         description: Rental created successfully
+ *       400:
+ *         description: Bad request
+ *       401:
+ *         description: Unauthorized
+ *       500:
+ *         description: Internal server error
+ */
     try {
       
       const newRental = await rentalService.createRental(req.body);
@@ -96,34 +108,38 @@ export class RentalController {
 
   updateRental = async (req: Request, res: Response): Promise<void> => {
     /**
-     * @openapi
-     * /rentals/{id}:
-     *   put:
-     *     summary: Update an existing rental
-     *     tags:
-     *       - Rentals
-     *     parameters:
-     *       - in: path
-     *         name: id
-     *         required: true
-     *         schema:
-     *           type: string
-     *     requestBody:
-     *       required: true
-     *       content:
-     *         application/json:
-     *           schema:
-     *             $ref: '#/components/schemas/CreateRentalInput'
-     *     responses:
-     *       200:
-     *         description: Rental updated successfully
-     *       400:
-     *         description: Invalid rental data
-     *       404:
-     *         description: Rental not found
-     *       500:
-     *         description: Internal server error
-     */
+ * @openapi
+ * /rentals/{id}:
+ *   put:
+ *     summary: Update an existing rental
+ *     tags:
+ *       - Rentals
+ *     security:
+ *       - BearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             $ref: '#/components/schemas/CreateRentalInput'
+ *     responses:
+ *       200:
+ *         description: Rental updated successfully
+ *       400:
+ *         description: Invalid rental data
+ *       401:
+ *         description: Unauthorized
+ *       404:
+ *         description: Rental not found
+ *       500:
+ *         description: Internal server error
+ */
     try {
       
       const id = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
@@ -140,26 +156,30 @@ export class RentalController {
 
   deleteRental = async (_req: Request, res: Response): Promise<void> => {
     /**
-     * @openapi
-     * /rentals/{id}:
-     *   delete:
-     *     summary: Delete a rental
-     *     tags:
-     *       - Rentals
-     *     parameters:
-     *       - in: path
-     *         name: id
-     *         required: true
-     *         schema:
-     *           type: string
-     *     responses:
-     *       200:
-     *         description: Rental deleted successfully
-     *       404:
-     *         description: Rental not found
-     *       500:
-     *         description: Internal server error
-     */
+ * @openapi
+ * /rentals/{id}:
+ *   delete:
+ *     summary: Delete a rental
+ *     tags:
+ *       - Rentals
+ *     security:
+ *       - BearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *     responses:
+ *       200:
+ *         description: Rental deleted successfully
+ *       401:
+ *         description: Unauthorized
+ *       404:
+ *         description: Rental not found
+ *       500:
+ *         description: Internal server error
+ */
     try {
       const id = Array.isArray(_req.params.id) ? _req.params.id[0] : _req.params.id;
       const deletedRental = await rentalService.deleteRental(id);

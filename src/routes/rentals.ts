@@ -9,13 +9,13 @@ const router = Router();
 
 const rentalController = new RentalController(); 
 
-router.get('/', rentalController.getRentals); 
+router.get('/', authenticateJWT, rentalController.getRentals); 
 
-router.get('/:id', rentalController.getRentalById); 
+router.get('/:id', authenticateJWT, rentalController.getRentalById); 
 
-router.post('/', validate(createRentalZSchema), rentalController.createRental);
+router.post('/', authenticateJWT, validate(createRentalZSchema), rentalController.createRental);
 
-router.put('/:id', validate(updateRentalZSchema), rentalController.updateRental);
+router.put('/:id', authenticateJWT, validate(updateRentalZSchema), rentalController.updateRental);
 
 router.delete('/:id', authenticateJWT, rentalController.deleteRental);
 

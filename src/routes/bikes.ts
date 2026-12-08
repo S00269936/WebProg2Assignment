@@ -10,13 +10,13 @@ const router = Router();
 
 const bikeController = new BikeController(); 
 
-router.get('/', bikeController.getBikes); 
+router.get('/', authenticateJWT, bikeController.getBikes); 
 
-router.get('/:id', bikeController.getBikeById); 
+router.get('/:id', authenticateJWT, bikeController.getBikeById); 
 
-router.post('/', validate(createBikeZSchema), bikeController.createBike);
+router.post('/', authenticateJWT, validate(createBikeZSchema), bikeController.createBike);
 
-router.put('/:id', validate(updateBikeZSchema), bikeController.updateBike);
+router.put('/:id', authenticateJWT, validate(updateBikeZSchema), bikeController.updateBike);
 
 router.delete('/:id', authenticateJWT, bikeController.deleteBike);
 
