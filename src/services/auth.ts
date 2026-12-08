@@ -115,6 +115,29 @@ export class AuthService {
     });
     return { accessToken, refreshToken };
   }
+
+  // Swap a refresh token for a new access token AND a new refresh token.
+  // The old refresh token is deleted, so each one can only be used once (rotation).
+  async refresh(refreshToken: string): Promise<AuthTokens> {
+    const stored = await RefreshTokenModel.findOneAndDelete({
+        tokenHash: this.hashRefreshToken(refreshToken),
+    });
+    // The TTL index removes expired tokens, but we also check the date ourselves.
+    if (!stored || stored.expiresAt < new Date()) {
+        throw new UnauthorizedError('Invalid or expired refresh token');
+    }
+    const admin = await AdminModel.findById(stored.userId);
+    if (!admin) throw new UnauthorizedError('Admin not found');
+    return this.issueTokens(admin);
+  }
+
+  // Deleting the stored refresh token means it can never be used again,
+  // even if someone copied the cookie.
+  async logout(refreshToken: string): Promise<void> {
+    await RefreshTokenModel.deleteOne({
+        tokenHash: this.hashRefreshToken(refreshToken)
+    });
+  }
 }
 
 export interface AuthTokens {
